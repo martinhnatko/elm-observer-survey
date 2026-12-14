@@ -1,0 +1,20 @@
+/* Phones and tablets: only a short note. */
+
+.site-header[hidden] {
+  display: none;
+}
+
+.mobile-only {
+  padding-top: 20vh;
+  text-align: center;
+}
+
+.mobile-only img {
+  width: 56px;
+  height: 56px;
+}
+
+.mobile-only p {
+  font-size: 18px;
+  color: var(--muted);
+}

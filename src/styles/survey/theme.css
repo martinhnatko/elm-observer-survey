@@ -1,0 +1,77 @@
+/* Colours of the light and the dark theme. Neutral slate, so the survey looks
+   different from the scenario apps (warm, square) and from ElmObserver (blue). */
+
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --text: #1e2430;
+  --muted: #5f6878;
+  --line: #d9dde4;
+  --primary: #273142;
+  --primary-hover: #141a24;
+  /* Call to action: the blue of the ElmObserver logo. */
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --ok: #1f7a46;
+  --warn-bg: #fff4d6;
+  --warn-line: #e9c46a;
+  --focus: #6b8afd;
+  --code-bg: #f6f8fa;
+  --on-primary: #ffffff;
+  --code-line: #e4e7ec;
+  --hover: #eef0f3;
+  --danger-line: #e6b3af;
+  --danger-bg: #fdeeec;
+  --notice-bg: #e9eef8;
+  --notice-line: #c9d4ea;
+  --chosen: #eceff4;
+  --head-bg: #e9ecf1;
+  --head-line: #c9ced8;
+  --head-text: #5f6878;
+  --cover: rgb(245 246 248 / 0.75);
+  --line-number: #9aa1ad;
+  --line-hover: #eef2fb;
+  --line-selected: #fde9b6;
+  --line-selected-mark: #d39e00;
+  --shadow: rgb(0 0 0 / 0.3);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12161d;
+  --surface: #1b212b;
+  --text: #e6e9ee;
+  --muted: #9aa3b2;
+  --line: #2e3644;
+  --primary: #dfe5ee;
+  --primary-hover: #ffffff;
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+  --on-accent: #ffffff;
+  --danger: #f08a80;
+  --ok: #5cc88a;
+  --warn-bg: #3a3016;
+  --warn-line: #7a6120;
+  --focus: #7c9bff;
+  --code-bg: #161b23;
+  --on-primary: #141a24;
+  --code-line: #2e3644;
+  --hover: #262d39;
+  --danger-line: #6e3a36;
+  --danger-bg: #2b1b1a;
+  --notice-bg: #1d2738;
+  --notice-line: #2f3f5c;
+  --chosen: #262d39;
+  --head-bg: #1f2530;
+  --head-line: #323a48;
+  --head-text: #9aa3b2;
+  --cover: rgb(18 22 29 / 0.75);
+  --line-number: #5f6878;
+  --line-hover: #1f2a3d;
+  --line-selected: #4a3b12;
+  --line-selected-mark: #e0b030;
+  --shadow: rgb(0 0 0 / 0.6);
+}

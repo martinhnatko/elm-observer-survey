@@ -1,0 +1,78 @@
+/* The runner page: the app on top, the tool bar, the tool below. The survey
+   page draws its pane headings in the same style as the tool bar. */
+
+body.runner {
+  --app-h: 44vh;
+  --bar-h: 34px;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#app-area {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--app-h);
+  overflow: auto;
+}
+
+#tool-bar {
+  position: fixed;
+  top: var(--app-h);
+  left: 0;
+  right: 0;
+  height: var(--bar-h);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+  background: var(--bar-bg);
+  border-top: 1px solid var(--bar-line);
+  border-bottom: 1px solid var(--bar-line);
+  font: 600 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--bar-text);
+  z-index: 20;
+}
+
+.tool-bar-title {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tool-switch {
+  display: flex;
+  border: 1px solid var(--switch-line);
+  border-radius: 6px !important;
+  overflow: hidden;
+  background: var(--switch-bg);
+}
+
+.tool-switch button {
+  font: 600 12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  padding: 3px 12px;
+  border: 0;
+  background: var(--switch-bg);
+  color: var(--switch-text);
+  cursor: pointer;
+}
+
+.tool-switch button + button {
+  border-left: 1px solid var(--switch-line);
+}
+
+.tool-switch button[aria-pressed="true"] {
+  background: var(--switch-on-bg);
+  color: var(--switch-on-text);
+}
+
+.tool-switch.locked span {
+  padding: 3px 12px;
+  background: var(--switch-on-bg);
+  color: var(--switch-on-text);
+}
+
+.tool-switch button:focus-visible {
+  outline: 2px solid var(--shell-focus);
+  outline-offset: -2px;
+}

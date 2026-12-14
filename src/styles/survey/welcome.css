@@ -1,0 +1,103 @@
+/* The welcome page. */
+
+/* More air between the blocks and between the lines. */
+.welcome {
+  padding-top: 56px;
+}
+
+.welcome h1 {
+  font-size: 34px;
+  margin-bottom: 28px;
+}
+
+.welcome .lead {
+  line-height: 1.75;
+  margin-bottom: 24px;
+}
+
+.welcome .facts {
+  gap: 14px;
+  margin: 36px 0 12px;
+}
+
+.welcome .facts li {
+  padding: 12px 8px;
+  white-space: nowrap;
+}
+
+.logos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 12px 20px;
+  margin-bottom: 44px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.logos a {
+  display: flex;
+}
+
+/* The FIIT logo has a variant with white text for the dark theme. */
+.logos .fiit img {
+  height: 60px;
+}
+
+.logos .fiit .for-dark,
+:root[data-theme="dark"] .logos .fiit .for-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .logos .fiit .for-dark {
+  display: block;
+}
+
+.logos img[alt="ElmObserver"] {
+  height: 46px;
+}
+
+.lead {
+  font-size: 19px;
+  margin: 0 0 16px;
+}
+
+/* Three cards of the same width, a third each. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 8px;
+}
+
+.facts .icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+button.big {
+  margin-top: 20px;
+  padding: 12px 32px;
+  font-size: 17px;
+}
+
+.welcome button.big {
+  width: 100%;
+  margin-top: 32px;
+}

@@ -1,0 +1,21 @@
+/* The "time is up" dialog. */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(20 26 36 / 0.45);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+}
+
+.modal {
+  background: var(--surface);
+  padding: 24px 28px;
+  border-radius: 10px;
+  max-width: 420px;
+}
+
+.modal h2 {
+  margin: 0 0 8px;
+}

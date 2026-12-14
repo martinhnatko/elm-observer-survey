@@ -1,0 +1,16 @@
+/* All styles of the survey page, in the order they are applied. */
+
+@import "highlight.js/styles/github.css";
+@import "./theme.css";
+@import "./base.css";
+@import "./header.css";
+@import "./welcome.css";
+@import "./mobile.css";
+@import "./forms.css";
+@import "./task.css";
+@import "./code.css";
+@import "./hljs-dark.css";
+@import "./tour.css";
+@import "./splash.css";
+@import "./dialog.css";
+@import "./results.css";

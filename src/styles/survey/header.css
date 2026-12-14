@@ -1,0 +1,118 @@
+/* The header on every screen: title | progress | switches. */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.header-controls {
+  justify-self: end;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.progress li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+/* A short line between two steps. */
+.progress li + li::before {
+  content: "";
+  width: 28px;
+  height: 2px;
+  margin: 0 10px;
+  background: var(--line);
+}
+
+.progress li.done + li::before {
+  background: var(--accent);
+}
+
+.progress .dot {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+
+.progress li.current {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.progress li.current .dot {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--chosen);
+}
+
+.progress li.done .dot {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.site-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.site-title img {
+  width: 22px;
+  height: 22px;
+}
+
+.lang-switch {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.lang-switch button {
+  border-radius: 0;
+  padding: 4px 12px;
+  font-size: 13px;
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.theme-switch button {
+  display: flex;
+  align-items: center;
+  padding: 4px 10px;
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.lang-switch button.active {
+  background: var(--primary);
+  color: var(--on-primary);
+}

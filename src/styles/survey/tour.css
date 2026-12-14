@@ -1,0 +1,70 @@
+/* The guided tour: dark shades, a ring around the part, and a text bubble. */
+
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.tour-shade {
+  position: fixed;
+  background: rgb(15 20 30 / 0.62);
+  pointer-events: auto;
+  transition: all 0.3s ease;
+}
+
+.tour-ring {
+  position: fixed;
+  border: 2px solid #ffd166;
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px rgb(255 209 102 / 0.25);
+  transition: all 0.3s ease;
+}
+
+.tour-ring[hidden] {
+  display: none;
+}
+
+.tour-bubble {
+  position: fixed;
+  width: 340px;
+  padding: 14px 16px 12px;
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px var(--shadow);
+  pointer-events: auto;
+  transition: left 0.3s ease, top 0.3s ease;
+}
+
+.tour-text {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.tour-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-actions button {
+  padding: 5px 12px;
+  font-size: 14px;
+}
+
+.tour-actions button.link {
+  margin-right: auto;
+  padding: 5px 0;
+}
+
+.tour-actions button.link[hidden] {
+  display: none;
+}
+
+.tour-progress {
+  order: -1;
+  font-size: 13px;
+  color: var(--muted);
+  margin-right: 8px;
+}

@@ -1,0 +1,71 @@
+/* The phase title that fills the screen before each phase. */
+
+.phase-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+  cursor: pointer;
+  animation: splash-in 0.3s ease-out;
+}
+
+.phase-splash-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: splash-bar linear forwards;
+}
+
+@keyframes splash-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.phase-splash.leaving {
+  opacity: 0;
+  transition: opacity 0.25s ease-in;
+}
+
+.phase-splash-inner {
+  text-align: center;
+  animation: splash-rise 0.45s ease-out;
+}
+
+.phase-splash h1 {
+  margin: 0 0 16px;
+  font-size: 56px;
+  letter-spacing: -0.02em;
+}
+
+.phase-splash-tool {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 22px;
+}
+
+.phase-splash-tool .icon {
+  color: var(--accent);
+  flex: none;
+}
+
+@keyframes splash-in {
+  from { opacity: 0; }
+}
+
+@keyframes splash-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phase-splash,
+  .phase-splash-inner { animation: none; }
+}

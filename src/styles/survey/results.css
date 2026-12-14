@@ -1,0 +1,72 @@
+/* The last page: the results table and the share button. */
+
+table.results {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+table.results th,
+table.results td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+table.results td.ok {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+table.results tr.demo td,
+table.results tr.demo td.ok {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+table.results .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+button.share-link {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px 32px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+  background: linear-gradient(90deg, #ec4899, #f97316, #f59e0b);
+  animation: share-dance 1.4s ease-in-out infinite;
+}
+
+button.share-link:hover {
+  filter: brightness(1.06);
+}
+
+/* After copying, the button stops dancing. */
+button.share-link.copied {
+  animation: none;
+}
+
+@keyframes share-dance {
+  0%, 100% { transform: translateX(-6px) rotate(-1deg); }
+  50% { transform: translateX(6px) rotate(1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.share-link { animation: none; }
+}
+
+.solutions .solution {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.solutions h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+}

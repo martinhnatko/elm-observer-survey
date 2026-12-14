@@ -1,0 +1,119 @@
+/* Question pages: options, scales, text fields and the submit button. */
+
+.option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.option input {
+  margin-top: 4px;
+  flex: none;
+}
+
+
+.questions {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.question {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.question.missing {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.question legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.question legend + * {
+  clear: both;
+}
+
+.question .required-mark {
+  color: var(--danger);
+}
+
+.scale {
+  width: 100%;
+}
+
+.scale-row {
+  display: grid;
+  grid-template-columns: repeat(var(--points), 1fr);
+  gap: 6px;
+}
+
+.scale-point {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.scale-point:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--chosen);
+}
+
+/* low | mid | high: the middle label stays exactly under the middle point. */
+.scale-ends {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.scale-ends span:nth-child(2):not(:last-child) {
+  justify-self: center;
+}
+
+.scale-ends span:last-child {
+  grid-column: 3;
+  justify-self: end;
+  text-align: right;
+}
+
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  resize: vertical;
+}
+
+.form-error {
+  color: var(--danger);
+  min-height: 1.5em;
+  margin: 0;
+}
+
+/* Continue / Submit across the full width (screening, rating, final questions). */
+.questions > button {
+  padding: 12px 32px;
+  font-size: 17px;
+}

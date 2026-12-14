@@ -1,0 +1,71 @@
+/* Colours inside the iframe: the scenario apps, the tool bar and the console,
+   for the light and the dark theme. */
+
+:root {
+  color-scheme: light;
+  --app-bg: #f4efe4;
+  --app-card: #fffdf7;
+  --app-text: #1f1b16;
+  --app-muted: #6e655a;
+  --app-border: #1f1b16;
+  --app-line: #d9cfbd;
+  --app-accent: #c4511c;
+  --app-accent-text: #fffdf7;
+  --app-danger: #a3241a;
+  --app-ok: #2f6b2a;
+  --app-accent-hover: #a8410f;
+  --app-secondary-hover: #efe6d4;
+  --app-input-bg: #ffffff;
+  /* Runner shell: the tool bar and the console panel. */
+  --bar-bg: #e9ecf1;
+  --bar-line: #c9ced8;
+  --bar-text: #5f6878;
+  --switch-line: #b9c0cc;
+  --switch-bg: #ffffff;
+  --switch-text: #3a4252;
+  --switch-on-bg: #273142;
+  --switch-on-text: #ffffff;
+  --shell-focus: #6b8afd;
+  --con-bg: #ffffff;
+  --con-toolbar-bg: #f3f4f7;
+  --con-toolbar-line: #e1e4ea;
+  --con-input-line: #c9ced8;
+  --con-input-bg: #ffffff;
+  --con-text: #1f2430;
+  --con-muted: #7a8295;
+  --con-row-line: #f0f1f4;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #1d1a16;
+  --app-card: #27231e;
+  --app-text: #efe7da;
+  --app-muted: #a89d8e;
+  --app-border: #cfc4b2;
+  --app-line: #403930;
+  --app-accent: #e0763f;
+  --app-accent-text: #1d1a16;
+  --app-danger: #f07a6e;
+  --app-ok: #86c97e;
+  --app-accent-hover: #f08a52;
+  --app-secondary-hover: #342e27;
+  --app-input-bg: #1d1a16;
+  --bar-bg: #1f2530;
+  --bar-line: #323a48;
+  --bar-text: #9aa3b2;
+  --switch-line: #3a4352;
+  --switch-bg: #161b23;
+  --switch-text: #cdd3dd;
+  --switch-on-bg: #dfe5ee;
+  --switch-on-text: #141a24;
+  --shell-focus: #7c9bff;
+  --con-bg: #12161d;
+  --con-toolbar-bg: #1b212b;
+  --con-toolbar-line: #2a313d;
+  --con-input-line: #3a4352;
+  --con-input-bg: #12161d;
+  --con-text: #dfe3ea;
+  --con-muted: #8a93a3;
+  --con-row-line: #1f252f;
+}
