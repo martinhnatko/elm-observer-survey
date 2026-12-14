@@ -4,8 +4,13 @@
  */
 
 import { expect, test, type Page } from "@playwright/test";
+import { config } from "../src/survey/config";
 
 const FORM = "https://forms.test/formResponse";
+
+// Field names as the app sends them: the Google Form entry IDs from config.ts.
+const STEP_FIELD = config.form.entries.step || "step";
+const PAYLOAD_FIELD = config.form.entries.payload || "payload";
 
 interface Sent {
   step: string;
@@ -20,7 +25,7 @@ async function setup(page: Page, timeLimitMs = 120_000): Promise<Sent[]> {
   }, [FORM, timeLimitMs] as const);
   await page.route(`${FORM}**`, async (route) => {
     const body = new URLSearchParams(route.request().postData() ?? "");
-    sent.push({ step: body.get("step") ?? "", payload: JSON.parse(body.get("payload") ?? "{}") });
+    sent.push({ step: body.get(STEP_FIELD) ?? "", payload: JSON.parse(body.get(PAYLOAD_FIELD) ?? "{}") });
     await route.fulfill({ status: 200, body: "" });
   });
   page.on("dialog", (dialog) => dialog.accept());
