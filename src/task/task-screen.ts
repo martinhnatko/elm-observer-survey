@@ -11,18 +11,18 @@
  */
 
 import { h } from "../core/dom";
-import { getLang, tr } from "../core/i18n";
+import { getLang } from "../core/i18n";
 import { createLabels } from "../core/labels";
 import type { RunnerMessage } from "../runner/protocol";
 import type { Tool } from "../survey/design";
 import { loadSource, type ScenarioSource } from "../tasks/source";
-import { T } from "../texts";
 import { createAppPane } from "./app-pane";
 import { createCodePane } from "./code-pane";
 import { createGuidePane } from "./guide-pane";
 import { addUsage, timeByTool } from "./measure";
 import { showSplash, type Splash } from "./splash";
 import { createTaskBar } from "./task-bar";
+import { showGiveUp, type GiveUpDialog } from "./give-up";
 import { showTimeUp } from "./time-up";
 import { runTour, type Tour } from "./tour";
 import { buildTourSteps } from "./tour-steps";
@@ -68,6 +68,7 @@ function renderTask(root: HTMLElement, options: TaskOptions, source: ScenarioSou
 
   let tour: Tour | null = null;
   let splash: Splash | null = null;
+  let giveUpDialog: GiveUpDialog | null = null;
   let onAppReady: (() => void) | null = null;
 
   // The four parts and the bar
@@ -81,7 +82,7 @@ function renderTask(root: HTMLElement, options: TaskOptions, source: ScenarioSou
       reloadApp();
     },
     onGiveUp: () => {
-      if (window.confirm(tr(T.giveUpConfirm))) finish("gaveUp");
+      giveUpDialog = showGiveUp(root, labels, () => finish("gaveUp"));
     },
   });
 
@@ -226,6 +227,7 @@ function renderTask(root: HTMLElement, options: TaskOptions, source: ScenarioSou
   function finish(outcome: Outcome) {
     if (phase !== "running") return;
     phase = "done";
+    giveUpDialog?.remove(); // the time can run out while the dialog is open
     tour?.stop();
     window.clearInterval(timerHandle);
     codePane.code.setSelectable(false);

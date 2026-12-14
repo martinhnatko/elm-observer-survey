@@ -20,6 +20,7 @@ export const taskTexts = {
   restartApp: { sk: "Reštartovať appku", en: "Restart app" },
   giveUp: { sk: "Vzdať sa", en: "Give up" },
   giveUpConfirm: { sk: "Naozaj vzdať túto úlohu?", en: "Really give up this task?" },
+  keepGoing: { sk: "Pokračovať v úlohe", en: "Keep going" },
   timeUp: { sk: "Čas vypršal", en: "Time is up" },
   timeUpText: { sk: "Nevadí, ideme ďalej.", en: "No problem, let's move on." },
   replayTour: { sk: "Návod k obrazovke", en: "Screen guide" },

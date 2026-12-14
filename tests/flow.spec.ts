@@ -28,7 +28,6 @@ async function setup(page: Page, timeLimitMs = 120_000): Promise<Sent[]> {
     sent.push({ step: body.get(STEP_FIELD) ?? "", payload: JSON.parse(body.get(PAYLOAD_FIELD) ?? "{}") });
     await route.fulfill({ status: 200, body: "" });
   });
-  page.on("dialog", (dialog) => dialog.accept());
   return sent;
 }
 
@@ -194,6 +193,14 @@ test("group 2: Slovak, skipped tour, reload during a task, time limit", async ({
   await button(page, "Preskočiť").click();
   await startTask(page, "Začať ukážku");
   await button(page, "Vzdať sa").click();
+  // "Pokračovať v úlohe" closes the dialog and the task goes on.
+  const giveUpDialog = page.getByRole("alertdialog");
+  await giveUpDialog.getByRole("button", { name: "Pokračovať v úlohe" }).click();
+  await expect(giveUpDialog).toHaveCount(0);
+  await button(page, "Vzdať sa").click();
+  // The dialog's backdrop covers the whole window.
+  expect(await page.locator(".modal-backdrop").boundingBox()).toEqual({ x: 0, y: 0, width: 1440, height: 900 });
+  await giveUpDialog.getByRole("button", { name: "Vzdať sa" }).click();
 
   // Task 1 uses ElmObserver in group 2. Reload: it starts again as resumed.
   await startTask(page, "Začať úlohu");
