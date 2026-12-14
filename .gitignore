@@ -10,3 +10,9 @@ analysis/data/
 __pycache__/
 .venv/
 .DS_Store
+
+# Kept only locally, not on GitHub
+docs/
+tests/
+analysis/
+playwright.config.ts
