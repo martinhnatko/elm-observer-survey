@@ -17,23 +17,22 @@ main =
 
 type alias Model =
     { name : String
-    , email : String
     , newsletter : Bool
     , frequency : String
     , errors : List String
-    , submitted : Bool
+    , signedUp : Bool
     }
 
 
 init : Model
 init =
+    -- Check the empty form once, so the button starts disabled.
     validate
         { name = ""
-        , email = ""
         , newsletter = False
         , frequency = ""
         , errors = []
-        , submitted = False
+        , signedUp = False
         }
 
 
@@ -43,7 +42,6 @@ init =
 
 type Msg
     = NameChanged String
-    | EmailChanged String
     | NewsletterChanged Bool
     | FrequencyChanged String
     | SignUp
@@ -55,9 +53,6 @@ update msg model =
         NameChanged name ->
             validate { model | name = name }
 
-        EmailChanged email ->
-            validate { model | email = email }
-
         NewsletterChanged newsletter ->
             validate { model | newsletter = newsletter }
 
@@ -65,30 +60,31 @@ update msg model =
             validate { model | frequency = frequency }
 
         SignUp ->
-            { model | submitted = True }
+            { model | signedUp = True }
 
 
 
--- VALIDATION: the form can be sent only when errors is empty
+-- CHECK: what is still missing; you can sign up only when errors is empty
 
 
 validate : Model -> Model
 validate model =
-    { model
-        | errors =
-            errorIf (model.name == "") "Name is required"
-                ++ errorIf (not (String.contains "@" model.email)) "E-mail must contain @"
-                ++ errorIf (model.frequency == "") "Choose how often we should write" -- @bug
-    }
+    let
+        nameErrors =
+            if model.name == "" then
+                [ "Name is required" ]
 
+            else
+                []
 
-errorIf : Bool -> String -> List String
-errorIf isWrong message =
-    if isWrong then
-        [ message ]
+        frequencyErrors =
+            if model.frequency == "" then -- @bug
+                [ "Choose how often we should write" ]
 
-    else
-        []
+            else
+                []
+    in
+    { model | errors = nameErrors ++ frequencyErrors }
 
 
 
@@ -99,7 +95,7 @@ view : Model -> Html Msg
 view model =
     div [ class "app" ]
         [ h1 [] [ text "Sign up" ]
-        , if model.submitted then
+        , if model.signedUp then
             div [ class "card" ] [ p [ class "ok" ] [ text "You are signed up." ] ]
 
           else
@@ -109,29 +105,25 @@ view model =
 
 viewForm : Model -> Html Msg
 viewForm model =
-    let
-        canSignUp =
-            List.isEmpty model.errors
-    in
     div [ class "card" ]
         [ label [ class "field" ]
             [ span [] [ text "Name" ]
             , input [ value model.name, onInput NameChanged ] []
             ]
-        , label [ class "field" ]
-            [ span [] [ text "E-mail" ]
-            , input [ value model.email, onInput EmailChanged ] []
-            ]
         , label [ class "row" ]
             [ input [ type_ "checkbox", checked model.newsletter, onCheck NewsletterChanged ] []
             , text "Send me the newsletter"
             ]
+
+        -- "How often?" is shown only with the newsletter
         , if model.newsletter then
             viewFrequency model.frequency
 
           else
             text ""
-        , button [ class "btn", disabled (not canSignUp), onClick SignUp ] [ text "Sign up" ]
+
+        -- The button works only when there are no errors
+        , button [ class "btn", disabled (model.errors /= []), onClick SignUp ] [ text "Sign up" ]
         ]
 
 

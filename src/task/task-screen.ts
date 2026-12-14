@@ -12,7 +12,7 @@
 
 import { h } from "../core/dom";
 import { getLang } from "../core/i18n";
-import { createLabels } from "../core/labels";
+import { createLabels, type Labels } from "../core/labels";
 import type { RunnerMessage } from "../runner/protocol";
 import type { Tool } from "../survey/design";
 import { loadSource, type ScenarioSource } from "../tasks/source";
@@ -20,7 +20,7 @@ import { createAppPane } from "./app-pane";
 import { createCodePane } from "./code-pane";
 import { createGuidePane } from "./guide-pane";
 import { addUsage, timeByTool } from "./measure";
-import { showSplash, type Splash } from "./splash";
+import { showSplash } from "./splash";
 import { createTaskBar } from "./task-bar";
 import { showGiveUp, type GiveUpDialog } from "./give-up";
 import { showTimeUp } from "./time-up";
@@ -31,24 +31,41 @@ import type { Outcome, TaskOptions, TaskResult, TaskScreen, ToolLogEntry, Usage 
 /** If the app does not say "ready" in time, the task starts anyway. */
 const READY_TIMEOUT_MS = 3000;
 
-/** Shows the task screen (after its source code has loaded). */
+/**
+ * Shows the phase title at once, and the task screen under it when its
+ * source code has loaded. So the screen is never seen before the title.
+ */
 export function showTask(root: HTMLElement, options: TaskOptions): TaskScreen {
+  const labels = createLabels();
   let screen: TaskScreen | null = null;
   let cancelled = false;
+
+  // The title (not after a reload); splashGone resolves when it has gone.
+  let titleGone: () => void = () => {};
+  const splashGone = new Promise<void>((resolve) => (titleGone = resolve));
+  const splash = options.resumed ? null : showSplash(options, labels, () => titleGone());
+  if (!splash) titleGone();
+
   void loadSource(options.task.id).then((source) => {
-    if (!cancelled) screen = renderTask(root, options, source);
+    if (!cancelled) screen = renderTask(root, options, source, labels, splashGone);
   });
   return {
     cleanup: () => {
       cancelled = true;
+      splash?.remove();
       screen?.cleanup();
     },
-    relabel: () => screen?.relabel(),
+    relabel: () => (screen ? screen.relabel() : labels.rewrite()),
   };
 }
 
-function renderTask(root: HTMLElement, options: TaskOptions, source: ScenarioSource): TaskScreen {
-  const labels = createLabels();
+function renderTask(
+  root: HTMLElement,
+  options: TaskOptions,
+  source: ScenarioSource,
+  labels: Labels,
+  splashGone: Promise<void>,
+): TaskScreen {
   let phase: "intro" | "running" | "done" = "intro";
 
   // Counters for the result
@@ -67,7 +84,6 @@ function renderTask(root: HTMLElement, options: TaskOptions, source: ScenarioSou
   let currentUsage: Usage = {};
 
   let tour: Tour | null = null;
-  let splash: Splash | null = null;
   let giveUpDialog: GiveUpDialog | null = null;
   let onAppReady: (() => void) | null = null;
 
@@ -100,14 +116,7 @@ function renderTask(root: HTMLElement, options: TaskOptions, source: ScenarioSou
 
   // Intro: code and app are covered, except during the tour.
   setCovered(!options.tour);
-  if (options.resumed) {
-    afterSplash(); // no title after a reload
-  } else {
-    splash = showSplash(options, labels, () => {
-      splash = null;
-      afterSplash();
-    });
-  }
+  void splashGone.then(afterSplash);
 
   function afterSplash() {
     if (options.tour && phase === "intro") startTour(false);
@@ -271,7 +280,6 @@ function renderTask(root: HTMLElement, options: TaskOptions, source: ScenarioSou
   }
 
   function cleanup() {
-    splash?.remove();
     tour?.stop();
     window.clearInterval(timerHandle);
     window.removeEventListener("message", onRunnerMessage);

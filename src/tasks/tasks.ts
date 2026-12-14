@@ -48,12 +48,12 @@ export const TASKS: Record<TaskId, TaskDef> = {
     id: "form",
     title: { sk: "Formulár", en: "Sign-up form" },
     report: {
-      sk: "Kto nechce newsletter, nedokáže sa zaregistrovať. Tlačidlo **Sign up** ostáva neaktívne, hoci meno aj e-mail sú vyplnené správne.",
-      en: "Users who do not want the newsletter cannot sign up. **Sign up** stays disabled although the name and e-mail are filled in correctly.",
+      sk: "Kto nechce newsletter, nedokáže sa zaregistrovať. Tlačidlo **Sign up** ostáva neaktívne, hoci je meno vyplnené.",
+      en: "Users who do not want the newsletter cannot sign up. **Sign up** stays disabled although the name is filled in.",
     },
     solution: {
-      sk: "Funkcia `validate` vyžaduje `frequency` vždy, aj keď je newsletter vypnutý a pole skryté.",
-      en: "The `validate` function always requires `frequency`, even when the newsletter is off and the field is hidden.",
+      sk: "Funkcia `validate` vyžaduje `frequency` vždy, aj keď je newsletter vypnutý a pole skryté. Správne: `if model.newsletter && model.frequency == \"\" then`.",
+      en: "The `validate` function always requires `frequency`, even when the newsletter is off and the field is hidden. Correct: `if model.newsletter && model.frequency == \"\" then`.",
     },
   },
 };

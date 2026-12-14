@@ -58,7 +58,7 @@ Každá aplikácia obsahuje jednu logickú chybu, ktorá sa prejaví v UI. Úča
 |---|---|---|---|
 | Ukážka: Počítadlo | ~100 | po zmene Label sa počítadlo vynuluje | vetva `SetLabel` nastaví aj `count = 0` |
 | 1: E-shop | ~100 | po odstránení produktu zmiznú ostatné a ostane odstránený | vetva `Remove` filtruje s `==` namiesto `/=` |
-| 2: Formulár | ~145 | bez newslettera sa nedá zaregistrovať, tlačidlo Sign up ostáva neaktívne | funkcia `validate` vyžaduje skryté pole `frequency` |
+| 2: Formulár | ~140 | bez newslettera sa nedá zaregistrovať, tlačidlo Sign up ostáva neaktívne | funkcia `validate` vyžaduje skryté pole `frequency` |
 
 Všetky tri aplikácie používajú `Browser.sandbox` (bez `Cmd` a `subscriptions`), aby bol kód čitateľný aj pre začiatočníka. Sekcie kódu majú krátky komentár (MODEL, UPDATE, VIEW).
 

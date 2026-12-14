@@ -56,7 +56,6 @@ test("form: Sign up is blocked without the newsletter", async ({ page }) => {
   const field = (name: string) => page.locator("label.field", { hasText: name }).locator("input, select");
   const signUp = page.getByRole("button", { name: "Sign up" });
   await field("Name").fill("Ada Lovelace");
-  await field("E-mail").fill("ada@example.com");
   await expect(signUp).toBeDisabled();
   expect(await lastModel(page)).toContain('errors=["Choosehowoftenweshouldwrite"]');
 
