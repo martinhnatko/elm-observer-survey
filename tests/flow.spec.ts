@@ -1,31 +1,27 @@
 /**
- * Goes through the whole survey as a participant and checks the records
- * sent to the (mocked) Google Form.
+ * Goes through the whole survey as a participant and checks the one
+ * response sent to the (mocked) Google Form at the end.
  */
 
 import { expect, test, type Page } from "@playwright/test";
 import { config } from "../src/survey/config";
+import { COLUMNS } from "../src/survey/row";
 
 const FORM = "https://forms.test/formResponse";
 
-// Field names as the app sends them: the Google Form entry IDs from config.ts.
-const STEP_FIELD = config.form.entries.step || "step";
-const PAYLOAD_FIELD = config.form.entries.payload || "payload";
+/** The participant's row, by column name. */
+type Row = Record<string, string | null>;
 
-interface Sent {
-  step: string;
-  payload: Record<string, any>;
-}
-
-async function setup(page: Page, timeLimitMs = 120_000): Promise<Sent[]> {
-  const sent: Sent[] = [];
+async function setup(page: Page, timeLimitMs = 120_000): Promise<Row[]> {
+  const sent: Row[] = [];
   await page.addInitScript(([form, limit]) => {
     (window as any).__SURVEY_TEST_FORM__ = form;
     (window as any).__SURVEY_TEST_TIME_LIMIT__ = limit;
   }, [FORM, timeLimitMs] as const);
   await page.route(`${FORM}**`, async (route) => {
+    // Fields are the form's entry IDs from config.ts (or the column names while they are empty).
     const body = new URLSearchParams(route.request().postData() ?? "");
-    sent.push({ step: body.get(STEP_FIELD) ?? "", payload: JSON.parse(body.get(PAYLOAD_FIELD) ?? "{}") });
+    sent.push(Object.fromEntries(COLUMNS.map((column) => [column, body.get(config.form.entries[column] || column)])));
     await route.fulfill({ status: 200, body: "" });
   });
   return sent;
@@ -153,27 +149,16 @@ test("group 1: tour and tutorial, console task, ElmObserver task", async ({ page
   await expect(page.getByText("Copy my data")).toHaveCount(0);
   await expect(page.locator(".progress li.done")).toHaveCount(3);
 
-  await expect.poll(() => sent.map((s) => s.step)).toEqual([
-    "start", "background", "tour", "tutorial",
-    "task-1", "rating-1", "task-2", "rating-2",
-    "final", "complete",
-  ]);
-
-  const record = (step: string) => sent.find((s) => s.step === step)!.payload;
-  expect(record("start")).toMatchObject({ group: 1, source: "test" });
-  expect(record("tour")).toMatchObject({ completed: true, seen: 9 });
-  const tutorial = record("tutorial");
-  expect(tutorial).toMatchObject({ taskId: "counter", position: 0, tool: null, startTool: "observer", line: 68, correct: true, switches: 1 });
-  expect(tutorial.toolLog.map((e: any) => [e.tool, e.by])).toEqual([["observer", "start"], ["logs", "user"]]);
-  // The tour's two messages do not count; the fresh app started with none
-  // (the one click during the task may not be reported yet: usage comes with a delay).
-  expect(tutorial.usage.appMessages ?? 0).toBeLessThanOrEqual(1);
-  expect(tutorial.lang).toBe("en");
-  expect(record("task-1")).toMatchObject({ taskId: "cart", position: 1, tool: "logs", line: 48, correct: true, outcome: "answered", switches: 0 });
-  expect(record("task-2")).toMatchObject({ taskId: "form", position: 2, tool: "observer", line: 1, correct: false });
-  expect(record("rating-1").answers).toEqual({ seq: 1 });
-  expect(record("final").answers).toMatchObject({ preferTool: 1, usefulFeatures: [], comments: "" });
-  expect(record("complete").summary).toMatchObject({ correct: 1, tasks: 2 });
+  // One response with everything, sent at the end.
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toEqual({
+    group: "1", lang: "en", source: "test",
+    role: "student", programmingYears: "under1", elmExperience: "none", mvuExperience: "none",
+    debugHabits: "", usedElmObserver: "no",
+    task1_tool: "console", task1_result: "correct", task1_seconds: expect.stringMatching(/^\d+$/), task1_difficulty: "1",
+    task2_tool: "ElmObserver", task2_result: "wrong", task2_seconds: expect.stringMatching(/^\d+$/), task2_difficulty: "1",
+    preferTool: "1", usefulFeatures: "", comments: "",
+  });
 
   // Row 0 is the demo (checked above); then the two measured tasks.
   const rows = page.locator("table.results tbody tr");
@@ -214,26 +199,41 @@ test("group 2: Slovak, skipped tour, reload during a task, time limit", async ({
   await expect(page.getByRole("heading", { name: "Aká náročná bola úloha?" })).toBeVisible();
   await expect(page.locator(".scale-ends")).toContainText("tak akurát");
 
-  await expect.poll(() => sent.find((s) => s.step === "task-1")?.payload).toMatchObject({
-    taskId: "cart",
-    tool: "observer",
-    resumed: true,
-    outcome: "timeout",
-    correct: false,
-    ms: 4000,
+  // Nothing is sent before the end.
+  expect(sent).toEqual([]);
+  await answerAll(page);
+  await button(page, "Pokračovať").click();
+
+  // Task 2 with the console, also until the time runs out.
+  await startTask(page, "Začať úlohu");
+  await expect(app(page).locator(".tool-switch.locked")).toHaveText("Konzola (Debug.log)");
+  await expect(page.getByRole("heading", { name: "Čas vypršal" })).toBeVisible({ timeout: 10_000 });
+  await button(page, "Pokračovať").click();
+  await answerAll(page);
+  await button(page, "Pokračovať").click();
+  await answerAll(page);
+  await button(page, "Odoslať").click();
+
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({
+    group: "2",
     lang: "sk",
-    group: 2,
+    source: "",
+    task1_tool: "ElmObserver",
+    task1_result: "timeout",
+    task1_seconds: "4",
+    task2_tool: "console",
+    task2_result: "timeout",
+    task2_seconds: "4",
   });
-  expect(sent.find((s) => s.step === "tutorial")?.payload).toMatchObject({ outcome: "gaveUp" });
-  expect(sent.find((s) => s.step === "tour")?.payload).toMatchObject({ completed: false, seen: 1 });
 });
 
 test("without ?g the group is random (1 or 2); the theme switch keeps the task running", async ({ page }) => {
-  const sent = await setup(page);
+  await setup(page);
   await page.goto("./?reset=1&lang=en");
   await button(page, "Start").click();
-  await expect.poll(() => sent.find((s) => s.step === "start")?.payload.group).toBeGreaterThan(0);
-  expect([1, 2]).toContain(sent.find((s) => s.step === "start")!.payload.group);
+  const group = await page.evaluate(() => JSON.parse(localStorage.getItem("elm-observer-survey-state-v5")!).group);
+  expect([1, 2]).toContain(group);
 
   await answerAll(page);
   await button(page, "Continue").click();

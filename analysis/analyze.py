@@ -1,17 +1,18 @@
 """
-Analyses the responses exported from the Google Form (File → Download → CSV
-in the linked Google Sheet, or the CSV download of the form responses).
+Analyses the responses of the Google Form (in the linked Google Sheet:
+File → Download → CSV). One row per participant; the columns are the form
+questions named like in src/survey/row.ts.
 
     python analysis/analyze.py analysis/data/responses.csv [--out analysis/out]
 
 Outputs in --out:
     tasks.csv          one row per measured task (long format)
-    participants.csv   one row per participant (background, tutorial, final answers)
+    participants.csv   one row per participant (background and final answers)
     summary.md         all numbers below, readable
     results.tex        the main numbers as a LaTeX table
     times.pdf/png      each participant's time with the console and with ElmObserver
 
-Design: crossover (AB/BA). After an unmeasured tutorial, two measured tasks
+Design: crossover (AB/BA). After an unmeasured demo, two measured tasks
 in a fixed order (1 = shop, 2 = form), each with one fixed tool:
     group 1: task 1 console, task 2 ElmObserver
     group 2: task 1 ElmObserver, task 2 console
@@ -36,7 +37,6 @@ final preference (Wilcoxon against 4), all descriptive by task and tool.
 """
 
 import argparse
-import json
 import math
 from pathlib import Path
 
@@ -46,7 +46,12 @@ from scipy import stats
 TOOLS = ["logs", "observer"]
 NAMES = {"logs": "Debug.log", "observer": "ElmObserver"}
 MEASURED = [1, 2]
+MEASURED_TASKS = ["cart", "form"]
 DEFAULT_LIMIT = 300_000
+# How the tools are written in the form responses
+TOOL_NAMES = {"console": "logs", "ElmObserver": "observer"}
+BACKGROUND = ["role", "programmingYears", "elmExperience", "mvuExperience", "debugHabits", "usedElmObserver"]
+FINAL = ["preferTool", "usefulFeatures", "comments"]
 
 
 def main():
@@ -57,9 +62,9 @@ def main():
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
-    records = load_records(args.csv)
-    tasks = task_table(records)
-    participants = participant_table(records, tasks)
+    rows = load_rows(args.csv)
+    tasks = task_table(rows)
+    participants = participant_table(rows, tasks)
     complete = participants[participants["tasks"] == len(MEASURED)]["session"]
     main_tasks = tasks[tasks["session"].isin(complete)]
     done = participants[participants["session"].isin(complete)]
@@ -79,74 +84,62 @@ def main():
 # Loading
 
 
-def load_records(path):
-    raw = pd.read_csv(path, dtype=str).fillna("")
-    raw.columns = [c.strip().lower() for c in raw.columns]
-    missing = {"session", "step", "payload"} - set(raw.columns)
+def load_rows(path):
+    rows = pd.read_csv(path)
+    rows.columns = [c.strip() for c in rows.columns]
+    needed = {"group", "task1_tool", "task1_result", "task1_seconds", "task2_tool", "task2_result", "task2_seconds"}
+    missing = needed - set(rows.columns)
     if missing:
-        raise SystemExit(f"Missing columns {missing}. The form questions must be named session, step, payload, version.")
-    rows = []
-    for _, row in raw.iterrows():
-        try:
-            payload = json.loads(row["payload"])
-        except json.JSONDecodeError:
-            continue
-        rows.append({"session": row["session"], "step": row["step"], "payload": payload,
-                     "id": payload.get("_id"), "sentAt": payload.get("_sentAt", "")})
-    records = pd.DataFrame(rows)
-    if records.empty:
-        raise SystemExit("No records found.")
-    # A record can arrive twice (retry after a network error): keep the first.
-    records = records.drop_duplicates(subset=["id"]).drop_duplicates(subset=["session", "step"])
-    return records.sort_values(["session", "sentAt"]).reset_index(drop=True)
+        raise SystemExit(f"Missing columns {missing}. The form questions must be named like in src/survey/row.ts.")
+    if rows.empty:
+        raise SystemExit("No responses found.")
+    rows = rows.reset_index(drop=True)
+    rows["session"] = [f"p{i + 1}" for i in range(len(rows))]  # one row = one participant
+    return rows
 
 
-def task_table(records):
-    """The measured tasks (task-1, task-2); the tutorial is in participant_table."""
-    ratings = {}
-    for _, r in records[records["step"].str.startswith("rating-")].iterrows():
-        ratings[(r["session"], r["payload"]["position"])] = r["payload"]["answers"]
-    rows = []
-    for _, r in records[records["step"].str.startswith("task-")].iterrows():
-        p = r["payload"]
-        limit = p.get("timeLimitMs", DEFAULT_LIMIT)
-        correct = bool(p["correct"])
-        row = {
-            "session": r["session"], "group": p.get("group"), "lang": p.get("lang"), "source": p.get("source"),
-            "taskId": p["taskId"], "position": p["position"], "tool": p["tool"],
-            "resumed": p.get("resumed", False), "restarts": p.get("restarts", 0), "tourReplays": p.get("tourReplays", 0),
-            "correct": correct, "outcome": p["outcome"], "line": p["line"], "ms": p["ms"], "limitMs": limit,
-            # Time to a correct answer; not found in time = the limit.
-            "found_ms": p["ms"] if correct else limit,
-            "seq": ratings.get((r["session"], p["position"]), {}).get("seq"),
-        }
-        for key, value in (p.get("usage") or {}).items():
-            row[f"usage_{key}"] = value
-        rows.append(row)
-    return pd.DataFrame(rows)
+def value(row, column, default=None):
+    """A cell, or the default when the column is missing or the cell is empty."""
+    if column not in row or pd.isna(row[column]) or row[column] == "":
+        return default
+    return row[column]
 
 
-def participant_table(records, tasks):
-    rows = []
-    for session, group in records.groupby("session"):
-        by_step = {r["step"]: r["payload"] for _, r in group.iterrows()}
-        first = group.iloc[0]["payload"]
-        tour = by_step.get("tour", {})
-        tutorial = by_step.get("tutorial", {})
-        tutorial_ms = tutorial.get("ms") or 0
-        row = {"session": session, "group": first.get("group"), "lang": first.get("lang"), "source": first.get("source"),
-               "tasks": int((tasks["session"] == session).sum()) if not tasks.empty else 0,
-               "completed": "complete" in by_step,
-               "tourCompleted": tour.get("completed"), "tourSeen": tour.get("seen"), "tourMs": tour.get("ms"),
-               "tutorialCorrect": tutorial.get("correct"), "tutorialMs": tutorial.get("ms"),
-               "tutorialSwitches": tutorial.get("switches"),
-               "tutorialObserverShare": (tutorial.get("msByTool") or {}).get("observer", 0) / tutorial_ms if tutorial_ms else math.nan}
-        for key, value in by_step.get("background", {}).get("answers", {}).items():
-            row[f"bg_{key}"] = ";".join(value) if isinstance(value, list) else value
-        for key, value in by_step.get("final", {}).get("answers", {}).items():
-            row[f"final_{key}"] = ";".join(value) if isinstance(value, list) else value
-        rows.append(row)
-    return pd.DataFrame(rows)
+def task_table(rows):
+    """The measured tasks (task1_*, task2_*) in long format."""
+    tasks = []
+    for _, r in rows.iterrows():
+        for position in MEASURED:
+            p = f"task{position}_"
+            result = value(r, p + "result")
+            seconds = value(r, p + "seconds")
+            if result is None or seconds is None:
+                continue
+            correct = result == "correct"
+            ms = float(seconds) * 1000
+            tasks.append({
+                "session": r["session"], "group": value(r, "group"), "lang": value(r, "lang"), "source": value(r, "source"),
+                "taskId": MEASURED_TASKS[position - 1], "position": position,
+                "tool": TOOL_NAMES.get(value(r, p + "tool"), value(r, p + "tool")),
+                "correct": correct, "outcome": result, "ms": ms, "limitMs": DEFAULT_LIMIT,
+                # Time to a correct answer; not found in time = the limit.
+                "found_ms": ms if correct else DEFAULT_LIMIT,
+                "seq": value(r, p + "difficulty"),
+            })
+    return pd.DataFrame(tasks)
+
+
+def participant_table(rows, tasks):
+    people = []
+    for _, r in rows.iterrows():
+        person = {"session": r["session"], "group": value(r, "group"), "lang": value(r, "lang"), "source": value(r, "source"),
+                  "tasks": int((tasks["session"] == r["session"]).sum()) if not tasks.empty else 0}
+        for column in BACKGROUND:
+            person[f"bg_{column}"] = value(r, column)
+        for column in FINAL:
+            person[f"final_{column}"] = value(r, column)
+        people.append(person)
+    return pd.DataFrame(people)
 
 
 # Statistics
@@ -239,28 +232,17 @@ def paired_test(x, y):
 
 def report(tasks, participants, main_tasks, done, results):
     lines = ["# ElmObserver survey – results", ""]
-    lines += [f"- Sessions started: {participants.shape[0]}",
-              f"- Finished both measured tasks: {results['n']} "
-              f"(group 1: {results['groups'].get(1, 0)}, group 2: {results['groups'].get(2, 0)})",
-              f"- Completed the questionnaire: {participants['completed'].sum()}",
-              f"- Tasks restarted after a page reload: {int(tasks['resumed'].sum()) if not tasks.empty else 0}", ""]
+    lines += [f"- Responses: {participants.shape[0]}",
+              f"- With both measured tasks: {results['n']} "
+              f"(group 1: {results['groups'].get(1, 0)}, group 2: {results['groups'].get(2, 0)})", ""]
 
     lines += ["## Participants (finished both tasks)", ""]
     for column in ["source", "lang", "group", "bg_role", "bg_programmingYears", "bg_elmExperience", "bg_mvuExperience", "bg_usedElmObserver"]:
         if column in done:
             counts = done[column].value_counts(dropna=False).to_dict()
             lines.append(f"- {column}: " + ", ".join(f"{k}: {v}" for k, v in counts.items()))
-    if "bg_debugHabits" in done:
-        habits = done["bg_debugHabits"].dropna().str.split(";").explode()
-        habits = habits[habits != ""].value_counts().to_dict()
-        lines.append("- bg_debugHabits: " + ", ".join(f"{k}: {v}" for k, v in habits.items()))
-    if "tourCompleted" in done:
-        lines.append(f"- Tour completed: {int(done['tourCompleted'].fillna(False).astype(bool).sum())} of {len(done)}, "
-                     f"median {fmt(done['tourMs'].dropna().median() / 1000, 0)} s")
-    if "tutorialMs" in done:
-        lines.append(f"- Tutorial: correct {int(done['tutorialCorrect'].fillna(False).astype(bool).sum())} of {len(done)}, "
-                     f"median time {fmt(done['tutorialMs'].dropna().median() / 1000, 0)} s, "
-                     f"median share of time in ElmObserver {fmt(done['tutorialObserverShare'].dropna().median())}")
+    habits = option_counts(done, "bg_debugHabits")
+    lines.append("- bg_debugHabits: " + (", ".join(f"{k}: {v}" for k, v in habits.items()) or "–"))
     lines.append("")
 
     c, co = results["crossover"], results["carryover"]
@@ -294,21 +276,14 @@ def report(tasks, participants, main_tasks, done, results):
                      f"{(group['outcome'] == 'gaveUp').sum()} | {fmt(group['seq'].median(), 1)} |")
     lines.append("")
 
-    lines += ["## Tool use (medians per task)", ""]
-    for tool, group in main_tasks.groupby("tool"):
-        usage_columns = [c for c in group.columns if c.startswith("usage_")]
-        values = {c[6:]: group[c].median() for c in usage_columns if group[c].notna().any()}
-        lines.append(f"- {NAMES.get(tool, tool)}: " + ", ".join(f"{k} {fmt(v, 0)}" for k, v in values.items()))
-    lines.append("")
 
     pr = results["prefer"]
     lines += ["## Final answers", "",
               f"- Which tool helped more (1 = console, 7 = ElmObserver): median {fmt(pr['median'], 1)}, mean {fmt(pr['mean'])}, "
               f"n = {pr['n']}, ElmObserver (5–7): {results['preferObserver']}, console (1–3): {results['preferLogs']}; "
               f"Wilcoxon against 4: W = {fmt(pr['W'], 1)}, p = {fmt_p(pr['p'])}"]
-    if "final_usefulFeatures" in participants:
-        features = participants["final_usefulFeatures"].dropna().str.split(";").explode()
-        features = features[features != ""].value_counts().to_dict()
+    features = option_counts(participants, "final_usefulFeatures")
+    if features:
         lines.append("- Useful ElmObserver parts: " + ", ".join(f"{k}: {v}" for k, v in features.items()))
     lines.append("")
 
@@ -318,6 +293,14 @@ def report(tasks, participants, main_tasks, done, results):
         lines += [f"- {a}" for a in answers] or ["- (none)"]
     lines.append("")
     return lines
+
+
+def option_counts(table, column):
+    """How many chose each option of a multiple-choice question ("a, b" in one cell)."""
+    if column not in table:
+        return {}
+    options = table[column].dropna().astype(str).str.split(",").explode().str.strip()
+    return options[options != ""].value_counts().to_dict()
 
 
 def pct(k, n):

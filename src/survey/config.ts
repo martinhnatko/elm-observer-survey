@@ -2,22 +2,40 @@
  * Settings to change before collecting data. See docs/SETUP.sk.md.
  */
 export const config = {
-  /** Stored with every record; raise it when tasks or questions change. */
-  surveyVersion: "3.0.0",
+  /** Raise it when tasks or questions change. */
+  surveyVersion: "4.0.0",
 
   /**
-   * Google Form that receives the data. Fill in the formResponse URL and the
-   * entry IDs of the four short-answer / paragraph questions. While `action`
-   * is empty, nothing is sent (development mode).
+   * The Google Form that receives one response per participant. `action` is
+   * the form's formResponse URL; `entries` are the field IDs of the form
+   * questions, which are named like the columns in row.ts. Fill them with
+   * `node scripts/form-entries.mjs <form link>`. While they are empty,
+   * nothing is sent (development mode). See docs/SETUP.sk.md.
    */
   form: {
-    action: "https://docs.google.com/forms/d/e/1FAIpQLSdaxSkF4vo8nZIt8ayXxpOwyLGQEj2a7LGkYgZZC8D0U5LfHQ/formResponse",
+    action: "https://docs.google.com/forms/d/e/1FAIpQLSdWExZ8ylhEJpK_hMjQCjt_IoDiajobwyz7rzXvuTzgxuxcvQ/formResponse",
     entries: {
-      session: "entry.1944683725",
-      step: "entry.1191384850",
-      payload: "entry.238097965",
-      version: "entry.1592276824",
-    },
+      group: "entry.1678110859",
+      lang: "entry.169366205",
+      source: "entry.696529876",
+      role: "entry.168287442",
+      programmingYears: "entry.1095700500",
+      elmExperience: "entry.601475011",
+      mvuExperience: "entry.614895174",
+      debugHabits: "entry.1206818420",
+      usedElmObserver: "entry.1483526634",
+      task1_tool: "entry.1454426832",
+      task1_result: "entry.754108911",
+      task1_seconds: "entry.765805578",
+      task1_difficulty: "entry.1455765663",
+      task2_tool: "entry.1720947933",
+      task2_result: "entry.370423825",
+      task2_seconds: "entry.1743883034",
+      task2_difficulty: "entry.23808253",
+      preferTool: "entry.464032978",
+      usefulFeatures: "entry.1780323362",
+      comments: "entry.434212956",
+    } as Record<string, string>,
   },
 
   /** Time limit of one task. */

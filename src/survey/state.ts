@@ -5,12 +5,13 @@
 
 import { defaultLang, parseLang, type Lang } from "../core/i18n";
 import { readJson, removeKey, writeJson } from "../core/storage";
+import type { Answers } from "../form/types";
 import type { TaskResult } from "../task/types";
 import { parseGroup, randomGroup, type Group } from "./design";
 
 export interface SurveyState {
-  v: 3;
-  /** A random id that links all records of one participant. */
+  v: 5;
+  /** A random id of this participant's run (not sent). */
   session: string;
   group: Group;
   lang: Lang;
@@ -18,30 +19,35 @@ export interface SurveyState {
   source: string;
   /** Index into buildSteps(). */
   stepIndex: number;
+  /** Answers to "about you" and to the last questions; null until answered. */
+  background: Answers | null;
+  final: Answers | null;
+  /** The difficulty rating of each measured task, by position (1, 2). */
+  ratings: Record<number, Answers>;
   tourDone: boolean;
   /** Finished tasks, the demo (position 0) included. */
   results: TaskResult[];
-  /** Everything sent so far (a copy for debugging). */
-  records: { step: string; payload: unknown }[];
   /** The step of the task on screen; if it is set after a reload, the task was interrupted. */
   taskInProgress: number | null;
   /** The step of a finished task whose difficulty is not rated yet. */
   taskAwaitingRating: number | null;
 }
 
-const STATE_KEY = "elm-observer-survey-state-v3";
+const STATE_KEY = "elm-observer-survey-state-v5";
 
 export function newState(params: URLSearchParams): SurveyState {
   return {
-    v: 3,
+    v: 5,
     session: crypto.randomUUID(),
     group: parseGroup(params.get("g")) ?? randomGroup(),
     lang: parseLang(params.get("lang")) ?? defaultLang(),
     source: cleanSource(params.get("src")),
     stepIndex: 0,
+    background: null,
+    final: null,
+    ratings: {},
     tourDone: false,
     results: [],
-    records: [],
     taskInProgress: null,
     taskAwaitingRating: null,
   };
@@ -50,7 +56,7 @@ export function newState(params: URLSearchParams): SurveyState {
 /** The saved progress, or null when there is none (or it is from an older version). */
 export function loadState(): SurveyState | null {
   const saved = readJson<SurveyState>(STATE_KEY);
-  if (saved && saved.v === 3 && typeof saved.session === "string") return saved;
+  if (saved && saved.v === 5 && typeof saved.session === "string") return saved;
   return null;
 }
 

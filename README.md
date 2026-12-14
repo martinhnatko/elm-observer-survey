@@ -7,12 +7,13 @@ thesis at FIIT STU in Bratislava.
 
 Participants find the bug in small Elm apps: they read a short bug report and
 click the line of code that causes it. The design is a crossover (AB/BA): after
-an unmeasured demo task (stored as `tutorial` in the data) with a guided tour (both tools, switchable), two measured
+an unmeasured demo task with a guided tour (both tools, switchable), two measured
 tasks follow, each with one fixed tool. Group 1 solves task 1 with the console
 and task 2 with ElmObserver, group 2 the other way round. The group is random.
 
-Recorded: correctness, time, tool use, and a few questions. Records go to a
-Google Form. No personal data is collected.
+Recorded: the answers, and the result and time of each task. At the end, one
+response per participant goes to a Google Form (one row in its sheet, one
+column per value). No personal data is collected.
 
 ## Run locally
 
@@ -38,13 +39,15 @@ scripts/build-apps.mjs     compiles each app into public/apps/:
                                                compiled with ElmObserver: one
                                                build has both tools
                              <id>.source.json  the shown source and the bug lines
+scripts/form-entries.mjs   prints the Google Form field IDs for config.ts
 
 src/main.ts                entry of the survey page (index.html)
 src/survey/                the flow of the survey and its data
-  survey.ts                  screens in order, records, language changes
+  survey.ts                  screens in order, sending the row at the end, language changes
   design.ts                  demo, task order, groups and their tools
   state.ts                   progress in localStorage
-  submit.ts                  Google Form submission with a retry outbox
+  row.ts                     the participant's row: the form's columns
+  submit.ts                  sends the row to the Google Form, retries later
   config.ts                  form IDs, time limit, flags
 src/pages/                 header, welcome, question pages, results, phone note
 src/form/                  questions and the form renderer

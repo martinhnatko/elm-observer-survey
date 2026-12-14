@@ -28,7 +28,8 @@ export const BACKGROUND: Question[] = [
     id: "programmingYears",
     required: true,
     label: { sk: "Koľko rokov programujete?", en: "How many years have you been programming?" },
-    options: [o("<1", "menej ako 1", "less than 1"), o("1-2", "1–2", "1–2"), o("3-5", "3–5", "3–5"), o("6-10", "6–10", "6–10"), o(">10", "viac ako 10", "more than 10")],
+    // The ids have no "-", so the sheet does not read them as dates.
+    options: [o("under1", "menej ako 1", "less than 1"), o("1to2", "1–2", "1–2"), o("3to5", "3–5", "3–5"), o("6to10", "6–10", "6–10"), o("over10", "viac ako 10", "more than 10")],
   },
   {
     kind: "choice",

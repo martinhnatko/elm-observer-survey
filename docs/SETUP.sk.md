@@ -1,41 +1,50 @@
 # Nastavenie, nasadenie a zber dát
 
-## 1. Google Form na príjem dát (~5 min)
+## 1. Google Form na príjem dát (~10 min)
 
-1. Vo svojom Google účte (školskom alebo súkromnom) vytvorte nový Google Form, napr. „ElmObserver survey – data“.
-2. Pridajte **4 otázky** typu **Odsek** (Paragraph). Názvy musia byť presne takéto, lebo podľa nich analytický skript hľadá stĺpce:
-   - `session`
-   - `step`
-   - `payload`
-   - `version`
+Na konci experimentu (po záverečných otázkach) appka pošle **jednu odpoveď** do Google Formu. V napojenom Google Sheete je tak **jeden riadok na účastníka** a každá otázka formulára je jeden stĺpec. Kto experiment nedokončí, v dátach nebude.
+
+1. Vo svojom Google účte vytvorte nový Google Form, napr. „ElmObserver survey – data“.
+2. Pridajte **20 otázok** typu **Krátka odpoveď** (pri `comments` môže byť **Odsek**). Názov každej otázky musí byť **presne** takýto, v tomto poradí:
+
+   | Otázka | Čo do nej appka zapíše |
+   |---|---|
+   | `group` | skupina: `1` (úloha 1 s konzolou) alebo `2` (úloha 1 s ElmObserverom) |
+   | `lang` | jazyk: `sk` / `en` |
+   | `source` | kanál z odkazu `?src=` (napr. `fiit`) |
+   | `role` | čo vás opisuje: `student`, `professional`, `hobby`, `other` |
+   | `programmingYears` | roky programovania: `under1`, `1to2`, `3to5`, `6to10`, `over10` |
+   | `elmExperience` | skúsenosti s Elmom: `none`, `tried`, `projects`, `work` |
+   | `mvuExperience` | skúsenosti s MVU / Redux: `none`, `little`, `some`, `much` |
+   | `debugHabits` | ako ladíte, viac možností oddelených čiarkou: `print`, `breakpoints`, `devtools`, `tests` |
+   | `usedElmObserver` | použili ElmObserver: `yes` / `no` |
+   | `task1_tool` | nástroj v úlohe 1 (e-shop): `console` / `ElmObserver` |
+   | `task1_result` | výsledok: `correct`, `wrong` (zlý riadok), `gaveUp`, `timeout` |
+   | `task1_seconds` | čas v sekundách |
+   | `task1_difficulty` | náročnosť 1–7 (1 = veľmi ľahká) |
+   | `task2_tool`, `task2_result`, `task2_seconds`, `task2_difficulty` | to isté pre úlohu 2 (formulár) |
+   | `preferTool` | ktorý nástroj pomohol viac: 1 = konzola … 7 = ElmObserver |
+   | `usefulFeatures` | čo z ElmObservera pomohlo, oddelené čiarkou: `messageList`, `messageValue`, `diff`, `stateTree`, `timeTravel`, `filter` |
+   | `comments` | čo by zlepšili v ElmObserveri |
 
    Žiadna otázka nesmie byť povinná.
 3. V **Nastaveniach** formulára:
    - *Zbierať e-mailové adresy*: **nie**,
    - *Obmedziť na používateľov organizácie / vyžadovať prihlásenie*: **vypnúť**,
-   - *Obmedziť na 1 odpoveď*: **vypnúť** (jeden účastník posiela viac záznamov).
-4. Zistite ID formulára a polí:
-   - ⋮ → **Získať predvyplnený odkaz** (Get pre-filled link),
-   - do polí napíšte `a`, `b`, `c`, `d` → **Získať odkaz** → **Kopírovať odkaz**.
-   - Odkaz vyzerá takto:
-     `https://docs.google.com/forms/d/e/1FAIpQL.../viewform?usp=pp_url&entry.111=a&entry.222=b&entry.333=c&entry.444=d`
-5. Vyplňte [src/survey/config.ts](../src/survey/config.ts):
+   - *Obmedziť na 1 odpoveď*: **vypnúť** (inak by mohol odpovedať iba jeden človek s Google účtom).
+4. Formulár **publikujte** (tlačidlo Publikovať) a v záložke **Odpovede** kliknite na ikonu Sheets, aby sa odpovede ukladali do tabuľky.
+5. ID polí doplní pomocný skript. Skopírujte odkaz na formulár (**Odoslať → odkaz**) a spustite:
 
-   ```ts
-   form: {
-     action: "https://docs.google.com/forms/d/e/1FAIpQL.../formResponse", // viewform → formResponse
-     entries: {
-       session: "entry.111",
-       step: "entry.222",
-       payload: "entry.333",
-       version: "entry.444",
-     },
-   },
+   ```sh
+   node scripts/form-entries.mjs "https://docs.google.com/forms/d/e/…/viewform"
    ```
-6. V záložke **Odpovede** kliknite na ikonu Sheets, aby sa odpovede ukladali aj do tabuľky.
-7. **Overenie:** `npm run dev`, otvorte `http://localhost:5173/?reset=1`, prejdite úvod a pozadie. Do minúty by sa vo formulári mali objaviť riadky `start` a `background`. Upozornenie „Vývojový režim“ na úvodnej stránke po nastavení zmizne.
 
-Aplikácia posiela dáta požiadavkou `fetch(..., { mode: "no-cors" })`. Odpoveď Google sa nedá prečítať, preto záznamy čakajú v `localStorage`, kým požiadavka neprejde (pri výpadku siete sa odošlú neskôr). Ak niekto blokuje Google (adblock), jeho dáta neprídu.
+   Vypíše blok `form: { … }`, ktorým nahradíte blok `form` v [src/survey/config.ts](../src/survey/config.ts). Ak niektorá otázka chýba alebo má iný názov, skript to vypíše.
+6. **Overenie:** `npm run dev`, otvorte `http://localhost:5173/?reset=1&src=test` a prejdite celý experiment (úlohy môžete vzdať). Po odoslaní záverečných otázok sa v tabuľke objaví jeden riadok. Upozornenie „Vývojový režim“ na úvodnej stránke po nastavení zmizne.
+
+Aplikácia posiela dáta požiadavkou `fetch(..., { mode: "no-cors" })`. Odpoveď Google sa nedá prečítať, preto odpoveď čaká v `localStorage`, kým požiadavka neprejde (pri výpadku siete sa odošle neskôr). Ak niekto blokuje Google (adblock), jeho dáta neprídu.
+
+Zoznam stĺpcov je v [src/survey/row.ts](../src/survey/row.ts). Čas do správnej odpovede pre analýzu: pri `correct` čas úlohy, inak časový limit 300 s.
 
 ## 2. Nasadenie na GitHub Pages
 
@@ -54,7 +63,7 @@ Aplikácia posiela dáta požiadavkou `fetch(..., { mode: "no-cors" })`. Odpove�
    `https://martinhnatko.github.io/elm-observer-survey/`.
    Job `test` pustí Playwright testy; ak zlyhá, nasadenie neblokuje.
 
-Verzia ElmObservera je pripnutá v `package.json` (`elm-observer: 0.2.2`). Počas zberu ju nemeňte, aby všetci účastníci mali rovnaký nástroj. Ak by bolo nutné niečo zmeniť, zvýšte `surveyVersion` v `config.ts`. Verzia sa ukladá ku každému záznamu.
+Verzia ElmObservera je pripnutá v `package.json` (`elm-observer: 0.2.2`). Počas zberu ju nemeňte, aby všetci účastníci mali rovnaký nástroj. Ak by bolo nutné niečo zmeniť, zvýšte `surveyVersion` v `config.ts`. Verzia sa ukladá do stĺpca `version`.
 
 ## 3. Odkazy pre účastníkov
 
@@ -66,7 +75,7 @@ Parameter `src` uloží kanál, z ktorého účastník prišiel. Dá sa podľa n
 | Elm Discourse / Slack | `…/elm-observer-survey/?src=discourse&lang=en` |
 | pilot | `…/elm-observer-survey/?src=pilot` |
 
-Skupina sa prideľuje náhodne: skupina 1 rieši úlohu 1 s konzolou a úlohu 2 s ElmObserverom, skupina 2 naopak. Odkaz s `&g=1` alebo `&g=2` skupinu určí. Keď je v jednej skupine menej ľudí (počty vidno v `analysis/out/summary.md` alebo v stĺpci `group` záznamov `start`), pošlite ďalším ľuďom odkaz s touto skupinou, napr. `…/elm-observer-survey/?src=fiit&lang=sk&g=2`.
+Skupina sa prideľuje náhodne: skupina 1 rieši úlohu 1 s konzolou a úlohu 2 s ElmObserverom, skupina 2 naopak. Odkaz s `&g=1` alebo `&g=2` skupinu určí. Keď je v jednej skupine menej ľudí (počty vidno v stĺpci `group` v tabuľke alebo v `analysis/out/summary.md`), pošlite ďalším ľuďom odkaz s touto skupinou, napr. `…/elm-observer-survey/?src=fiit&lang=sk&g=2`.
 
 Skupina sa určí pri prvom otvorení. Ak už človek experiment rozbehol, odkaz s `g` ju nezmení; nový začiatok vynúti `&reset=1`.
 
@@ -85,7 +94,7 @@ Ak pilot ukáže problém v texte úlohy, opravte ho **pred** ostrým zberom a d
 ## 5. Po skončení zberu
 
 1. V `config.ts` nastavte `revealSolutions: true`, pushnite. Účastníci, ktorí sa vrátia na stránku, uvidia riešenia.
-2. Stiahnite odpovede: Google Sheet → **Súbor → Stiahnuť → CSV** → uložte do `analysis/data/responses.csv` (priečinok je v `.gitignore`; dáta nedávajte do verejného repa).
+2. Stiahnite odpovede: Google Sheet s odpoveďami → **Súbor → Stiahnuť → CSV** → uložte do `analysis/data/responses.csv` (priečinok je v `.gitignore`; dáta nedávajte do verejného repa). Riadky z vlastného testovania (`source = test`) a pilotu (`source = pilot`) predtým v tabuľke zmažte.
 3. Analýza:
 
    ```sh
@@ -109,3 +118,4 @@ Ak pilot ukáže problém v texte úlohy, opravte ho **pred** ostrým zberom a d
 - Každý scenár musí byť `Browser.sandbox` (`init`, `update`, `view`). Obal s `Debug.log` je v `scripts/logged-wrapper.mjs`.
 - Pri úprave scenára spustite `npm test`. Testy v `tests/scenarios.spec.ts` overujú, že sa chyba v aplikácii naozaj prejaví a že prepínanie nástrojov zachová stav aplikácie.
 - Ak sa zmení číslo riadku s chybou, upravte ho aj v `analysis/simulate.py` (`BUG_LINES`) a v `tests/flow.spec.ts`.
+- Nová otázka v `src/form/questions.ts` sa do tabuľky nedostane sama: pridajte ju do `COLUMNS` a `buildRow` v `src/survey/row.ts`, vytvorte rovnako pomenovanú otázku vo formulári a znova spustite `scripts/form-entries.mjs`. Pri zmene otázok zvýšte `surveyVersion`.

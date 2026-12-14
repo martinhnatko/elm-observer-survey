@@ -5,7 +5,7 @@
 
 declare global {
   interface Window {
-    /** A fake Google Form URL that the tests capture. */
+    /** A fake Google Form URL; the tests capture the response sent to it. */
     __SURVEY_TEST_FORM__?: string;
     /** A shorter task time limit, to test the timeout. */
     __SURVEY_TEST_TIME_LIMIT__?: number;
