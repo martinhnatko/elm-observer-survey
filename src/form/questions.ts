@@ -101,8 +101,23 @@ export const FINAL: Question[] = [
     ],
   },
   {
+    kind: "scale", id: "wouldUse", required: true, min: 1, max: 7,
+    label: { sk: "Použili by ste ElmObserver pri vlastnom Elm projekte?", en: "Would you use ElmObserver in your own Elm project?" },
+    low: { sk: "určite nie", en: "definitely not" },
+    mid: { sk: "neviem", en: "not sure" },
+    high: { sk: "určite áno", en: "definitely yes" },
+  },
+  // Feedback in the participant's own words (both optional)
+  {
     kind: "text",
-    id: "comments",
-    label: { sk: "Čo by ste na ElmObserveri zlepšili?", en: "What would you improve in ElmObserver?" },
+    id: "liked",
+    label: { sk: "Čo vám na ElmObserveri pomohlo alebo sa vám páčilo?", en: "What helped you or what did you like about ElmObserver?" },
+    placeholder: { sk: "napr. zoznam správ, Diff, návrat do staršieho stavu…", en: "e.g. the message list, Diff, going back to an older state…" },
+  },
+  {
+    kind: "text",
+    id: "improve",
+    label: { sk: "Čo bolo mätúce, čo vám chýbalo alebo čo by ste zlepšili?", en: "What was confusing, what was missing, or what would you improve?" },
+    placeholder: { sk: "napr. čo ste hľadali a nenašli…", en: "e.g. something you looked for and did not find…" },
   },
 ];

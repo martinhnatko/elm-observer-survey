@@ -34,7 +34,10 @@ export const config = {
       task2_difficulty: "entry.23808253",
       preferTool: "entry.464032978",
       usefulFeatures: "entry.1780323362",
-      comments: "entry.434212956",
+      // New questions: fill in with scripts/form-entries.mjs
+      wouldUse: "entry.434212956",
+      liked: "entry.400937951",
+      improve: "entry.818055405",
     } as Record<string, string>,
   },
 

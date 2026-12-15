@@ -32,7 +32,9 @@ export const COLUMNS = [
   // Last questions
   "preferTool",
   "usefulFeatures",
-  "comments",
+  "wouldUse",
+  "liked",
+  "improve",
 ] as const;
 
 export type Column = (typeof COLUMNS)[number];
@@ -55,7 +57,9 @@ export function buildRow(state: SurveyState): Row {
     ...task("task2", state, 2),
     preferTool: answer(final.preferTool),
     usefulFeatures: answer(final.usefulFeatures),
-    comments: answer(final.comments),
+    wouldUse: answer(final.wouldUse),
+    liked: answer(final.liked),
+    improve: answer(final.improve),
   };
 }
 

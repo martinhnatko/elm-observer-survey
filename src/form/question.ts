@@ -25,7 +25,14 @@ export function renderQuestion(question: Question): HTMLElement {
       box.append(renderScale(question));
       break;
     case "text":
-      box.append(h("textarea", { attrs: { name: question.id, rows: 3, maxlength: 2000 } }));
+      box.append(h("textarea", {
+        attrs: {
+          name: question.id,
+          rows: 3,
+          maxlength: 2000,
+          placeholder: question.placeholder ? tr(question.placeholder) : undefined,
+        },
+      }));
       break;
   }
   return box;
