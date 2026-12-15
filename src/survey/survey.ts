@@ -193,11 +193,6 @@ function showTaskStep(step: TaskStep) {
     onFinished: (result) => {
       state.taskInProgress = null;
       state.results = state.results.filter((r) => r.position !== position).concat(result);
-      if (isDemo) {
-        // The demo is not rated.
-        next();
-        return;
-      }
       state.taskAwaitingRating = state.stepIndex;
       save();
       render();

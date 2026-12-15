@@ -24,6 +24,7 @@ export const config = {
       mvuExperience: "entry.614895174",
       debugHabits: "entry.1206818420",
       usedElmObserver: "entry.1483526634",
+      demo_difficulty: "entry.51431910",
       task1_tool: "entry.1454426832",
       task1_result: "entry.754108911",
       task1_seconds: "entry.765805578",
@@ -34,7 +35,6 @@ export const config = {
       task2_difficulty: "entry.23808253",
       preferTool: "entry.464032978",
       usefulFeatures: "entry.1780323362",
-      // New questions: fill in with scripts/form-entries.mjs
       wouldUse: "entry.434212956",
       liked: "entry.400937951",
       improve: "entry.818055405",

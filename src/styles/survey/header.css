@@ -72,6 +72,34 @@
   color: var(--on-accent);
 }
 
+/* How hard a step is: a small coloured badge after its name. */
+.progress .level {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  border: 1px solid;
+}
+
+.progress .level-easy {
+  color: var(--level-easy);
+  background: var(--level-easy-bg);
+  border-color: var(--level-easy-line);
+}
+
+.progress .level-medium {
+  color: var(--level-medium);
+  background: var(--level-medium-bg);
+  border-color: var(--level-medium-line);
+}
+
+.progress .level-hard {
+  color: var(--level-hard);
+  background: var(--level-hard-bg);
+  border-color: var(--level-hard-line);
+}
+
 .site-title {
   display: flex;
   align-items: center;

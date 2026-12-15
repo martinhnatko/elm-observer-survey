@@ -46,7 +46,9 @@ export function createTaskBar(label: () => string, title: Text, labels: Labels, 
       giveUp.hidden = false;
     },
     setTimeLeft(ms) {
-      timer.textContent = formatDuration(Math.max(0, ms));
+      // Past the limit the timer counts on below zero.
+      const sign = Math.round(ms / 1000) < 0 ? "−" : "";
+      timer.textContent = sign + formatDuration(Math.abs(ms));
       timer.classList.toggle("low", ms < 60000);
     },
   };

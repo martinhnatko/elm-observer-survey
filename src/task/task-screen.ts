@@ -23,7 +23,7 @@ import { addUsage, timeByTool } from "./measure";
 import { showSplash } from "./splash";
 import { createTaskBar } from "./task-bar";
 import { showGiveUp, type GiveUpDialog } from "./give-up";
-import { showTimeUp } from "./time-up";
+import { showTimeUp, type TimeUpNote } from "./time-up";
 import { runTour, type Tour } from "./tour";
 import { buildTourSteps } from "./tour-steps";
 import type { Outcome, TaskOptions, TaskResult, TaskScreen, ToolLogEntry, Usage } from "./types";
@@ -85,6 +85,7 @@ function renderTask(
 
   let tour: Tour | null = null;
   let giveUpDialog: GiveUpDialog | null = null;
+  let timeUpNote: TimeUpNote | null = null; // shown once, when the time limit is reached
   let onAppReady: (() => void) | null = null;
 
   // The four parts and the bar
@@ -221,10 +222,14 @@ function renderTask(
     return Math.round(performance.now() - startTime);
   }
 
+  /** Updates the timer. At the limit a note appears once; the task goes on and the timer counts below zero. */
   function tick() {
     const left = options.timeLimitMs - (performance.now() - startTime);
     bar.setTimeLeft(left);
-    if (left <= 0) finish("timeout");
+    if (left <= 0 && !timeUpNote) {
+      giveUpDialog?.remove();
+      timeUpNote = showTimeUp(root, labels);
+    }
   }
 
   function confirmAnswer() {
@@ -236,18 +241,17 @@ function renderTask(
   function finish(outcome: Outcome) {
     if (phase !== "running") return;
     phase = "done";
-    giveUpDialog?.remove(); // the time can run out while the dialog is open
+    giveUpDialog?.remove();
+    timeUpNote?.remove();
     tour?.stop();
     window.clearInterval(timerHandle);
     codePane.code.setSelectable(false);
 
-    const result = buildResult(outcome);
-    if (outcome === "timeout") showTimeUp(root, labels, () => done(result));
-    else done(result);
+    done(buildResult(outcome));
   }
 
   function buildResult(outcome: Outcome): TaskResult {
-    const ms = Math.min(elapsed(), options.timeLimitMs);
+    const ms = elapsed(); // the real time, also past the limit
     const line = outcome === "answered" ? codePane.code.selectedLine() : null;
     return {
       taskId: options.task.id,

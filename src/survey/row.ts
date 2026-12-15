@@ -20,6 +20,8 @@ export const COLUMNS = [
   "mvuExperience",
   "debugHabits",
   "usedElmObserver",
+  // Demo (counter)
+  "demo_difficulty",
   // Task 1 (shop) and task 2 (form)
   "task1_tool",
   "task1_result",
@@ -53,6 +55,7 @@ export function buildRow(state: SurveyState): Row {
     mvuExperience: answer(about.mvuExperience),
     debugHabits: answer(about.debugHabits),
     usedElmObserver: answer(about.usedElmObserver),
+    demo_difficulty: answer(state.ratings[0]?.seq),
     ...task("task1", state, 1),
     ...task("task2", state, 2),
     preferTool: answer(final.preferTool),
@@ -74,7 +77,7 @@ function task(prefix: "task1" | "task2", state: SurveyState, position: number) {
   } as Record<`${typeof prefix}_${"tool" | "result" | "seconds" | "difficulty"}`, string>;
 }
 
-/** correct, wrong (a wrong line), gaveUp or timeout. */
+/** correct, wrong (a wrong line) or gaveUp. */
 function resultName(result: TaskResult): string {
   if (result.outcome === "answered") return result.correct ? "correct" : "wrong";
   return result.outcome;

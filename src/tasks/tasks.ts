@@ -8,9 +8,13 @@ import type { Text } from "../core/i18n";
 
 export type TaskId = "counter" | "cart" | "form";
 
+/** How hard a task is; shown as a coloured badge in the progress. */
+export type Level = "easy" | "medium" | "hard";
+
 export interface TaskDef {
   id: TaskId;
   title: Text;
+  level: Level;
   /** What the "user" reports; shown when the task starts. */
   report: Text;
   /** Shown on the results page only when config.revealSolutions is true. */
@@ -21,6 +25,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
   counter: {
     id: "counter",
     title: { sk: "Počítadlo", en: "Counter" },
+    level: "easy",
     report: {
       sk: "Keď zmeníte **Label**, počítadlo sa vynuluje.",
       en: "Changing the **Label** resets the counter to 0.",
@@ -33,6 +38,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
 
   cart: {
     id: "cart",
+    level: "medium",
     title: { sk: "E-shop", en: "Shop" },
     report: {
       sk: "Zákazník má v košíku viac produktov a jeden odstráni (Remove). Ostatné produkty zmiznú a v košíku ostane práve ten odstránený.",
@@ -46,6 +52,7 @@ export const TASKS: Record<TaskId, TaskDef> = {
 
   form: {
     id: "form",
+    level: "hard",
     title: { sk: "Formulár", en: "Sign-up form" },
     report: {
       sk: "Kto nechce newsletter, nedokáže sa zaregistrovať. Tlačidlo **Sign up** ostáva neaktívne, hoci je meno vyplnené.",

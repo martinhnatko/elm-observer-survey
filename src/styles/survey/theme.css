@@ -36,6 +36,15 @@
   --line-hover: #eef2fb;
   --line-selected: #fde9b6;
   --line-selected-mark: #d39e00;
+  --level-easy: #1f7a46;
+  --level-easy-bg: #e7f6ed;
+  --level-easy-line: #a9dcbd;
+  --level-medium: #a65400;
+  --level-medium-bg: #fff1e0;
+  --level-medium-line: #f2c28c;
+  --level-hard: #b3261e;
+  --level-hard-bg: #fdeeec;
+  --level-hard-line: #eab0aa;
   --shadow: rgb(0 0 0 / 0.3);
 }
 
@@ -74,4 +83,13 @@
   --line-selected: #4a3b12;
   --line-selected-mark: #e0b030;
   --shadow: rgb(0 0 0 / 0.6);
+  --level-easy: #6fd69b;
+  --level-easy-bg: #15291e;
+  --level-easy-line: #2b5a3e;
+  --level-medium: #f5b16a;
+  --level-medium-bg: #2e2112;
+  --level-medium-line: #6b4a22;
+  --level-hard: #f08a80;
+  --level-hard-bg: #2b1b1a;
+  --level-hard-line: #6e3a36;
 }

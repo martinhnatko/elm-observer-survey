@@ -13,7 +13,6 @@ export const resultsTexts = {
   correct: { sk: "správne", en: "correct" },
   wrong: { sk: "nesprávne", en: "wrong" },
   gaveUp: { sk: "vzdané", en: "gave up" },
-  timedOut: { sk: "čas vypršal", en: "time ran out" },
   solutionsTitle: { sk: "Riešenia", en: "Solutions" },
   correctLines: { sk: "Správny riadok", en: "Correct line" },
   share: { sk: "Prosím, pošlite experiment aj ďalším programátorom.", en: "Please send the experiment to other programmers too." },

@@ -47,7 +47,6 @@ function renderTable(results: TaskResult[]): HTMLElement {
 
 function outcomeText(result: TaskResult): string {
   if (result.outcome === "gaveUp") return tr(T.gaveUp);
-  if (result.outcome === "timeout") return tr(T.timedOut);
   return tr(result.correct ? T.correct : T.wrong);
 }
 

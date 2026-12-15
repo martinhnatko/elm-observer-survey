@@ -5,7 +5,7 @@ import type { ToolChangeBy } from "../runner/protocol";
 import type { TaskDef, TaskId } from "../tasks/tasks";
 import type { TourResult } from "./tour";
 
-export type Outcome = "answered" | "gaveUp" | "timeout";
+export type Outcome = "answered" | "gaveUp";
 
 /** Usage counters by name (see RunnerUsage). */
 export type Usage = Record<string, number>;
@@ -29,7 +29,7 @@ export interface TaskResult {
   startedAt: string;
   /** True when a reload interrupted the task and it started again. */
   resumed: boolean;
-  /** The confirmed line (null after giving up or a timeout). */
+  /** The confirmed line (null after giving up). */
   line: number | null;
   correct: boolean;
   ms: number;

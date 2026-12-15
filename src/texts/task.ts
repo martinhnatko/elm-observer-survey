@@ -5,6 +5,9 @@ import type { Text } from "../core/i18n";
 export const taskTexts = {
   demo: { sk: "Ukážka", en: "Demo" },
   taskN: { sk: "Úloha {n}", en: "Task {n}" },
+  levelEasy: { sk: "ľahká", en: "easy" },
+  levelMedium: { sk: "stredná", en: "medium" },
+  levelHard: { sk: "ťažká", en: "hard" },
   paneGuide: { sk: "Zadanie", en: "Instructions" },
   paneCode: { sk: "Zdrojový kód", en: "Source code" },
   paneApp: { sk: "Aplikácia", en: "App" },
@@ -22,7 +25,7 @@ export const taskTexts = {
   giveUpConfirm: { sk: "Naozaj vzdať túto úlohu?", en: "Really give up this task?" },
   keepGoing: { sk: "Pokračovať v úlohe", en: "Keep going" },
   timeUp: { sk: "Čas vypršal", en: "Time is up" },
-  timeUpText: { sk: "Nevadí, ideme ďalej.", en: "No problem, let's move on." },
+  timeUpText: { sk: "Úlohu môžete dokončiť, čas sa bude počítať ďalej.", en: "You can still finish the task; the clock keeps running." },
   replayTour: { sk: "Návod k obrazovke", en: "Screen guide" },
   startTask: { sk: "Začať úlohu", en: "Start task" },
   startDemo: { sk: "Začať ukážku", en: "Start demo" },

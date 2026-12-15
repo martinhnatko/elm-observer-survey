@@ -7,7 +7,11 @@ import { h } from "../core/dom";
 import { fill, getLang, tr, type Lang } from "../core/i18n";
 import { icon } from "../core/icons";
 import { applyTheme, savedTheme, saveTheme, type Theme } from "../core/theme";
+import { DEMO_TASK, MEASURED_TASKS } from "../survey/design";
+import { TASKS, type Level } from "../tasks/tasks";
 import { T } from "../texts";
+
+const LEVEL_TEXT = { easy: T.levelEasy, medium: T.levelMedium, hard: T.levelHard };
 
 export type StepStatus = "done" | "current" | "todo";
 
@@ -81,16 +85,25 @@ export function createHeader(options: HeaderOptions): Header {
   return { element, update };
 }
 
-/** Three dots joined by lines: done (with a check), current, or still to do. */
+/**
+ * Three dots joined by lines: done (with a check), current, or still to do.
+ * Each step has a badge with how hard it is (easy, medium, hard).
+ */
 function renderProgress(statuses: StepStatus[]): HTMLElement {
   const labels = [tr(T.demo), fill(tr(T.taskN), { n: 1 }), fill(tr(T.taskN), { n: 2 })];
+  const levels = [DEMO_TASK, ...MEASURED_TASKS].map((id) => TASKS[id].level);
   return h("ol", { class: "progress", attrs: { "aria-label": tr(T.progress) } },
     ...labels.map((label, index) => {
       const status = statuses[index];
       return h("li", { class: status, attrs: { "aria-current": status === "current" ? "step" : undefined } },
         h("span", { class: "dot" }, status === "done" ? icon("check", 12) : null),
         h("span", { class: "label", text: label }),
+        levelBadge(levels[index]),
       );
     }),
   );
+}
+
+function levelBadge(level: Level): HTMLElement {
+  return h("span", { class: `level level-${level}`, text: tr(LEVEL_TEXT[level]) });
 }
