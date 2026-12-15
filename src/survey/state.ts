@@ -69,6 +69,6 @@ export function clearState(): void {
 }
 
 /** Only letters, digits, "_" and "-", at most 40 characters. */
-function cleanSource(value: string | null): string {
+export function cleanSource(value: string | null): string {
   return (value ?? "").replace(/[^\w-]/g, "").slice(0, 40);
 }

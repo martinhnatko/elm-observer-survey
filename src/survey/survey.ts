@@ -28,7 +28,7 @@ import { T } from "../texts";
 import { config } from "./config";
 import { buildSteps, taskTool, type Step } from "./design";
 import { buildRow } from "./row";
-import { clearState, loadState, newState, saveState, type SurveyState } from "./state";
+import { cleanSource, clearState, loadState, newState, saveState, type SurveyState } from "./state";
 import { send } from "./submit";
 import { testTimeLimit } from "./test-hooks";
 
@@ -59,6 +59,8 @@ export function startSurvey(root: HTMLElement): void {
   const saved = loadState();
   showResumeNote = saved !== null && saved.stepIndex > 0;
   state = saved ?? newState(params);
+  // A link with ?src= always sets the channel, also when progress was saved before.
+  if (params.has("src")) state.source = cleanSource(params.get("src"));
   setLang(parseLang(params.get("lang")) ?? state.lang);
   state.lang = getLang();
   saveState(state);
