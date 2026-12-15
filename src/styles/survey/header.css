@@ -73,7 +73,8 @@
 }
 
 /* How hard a step is: a small coloured badge after its name. */
-.progress .level {
+/* Difficulty badge (header progress and phase title). */
+.level {
   padding: 1px 7px;
   border-radius: 999px;
   font-size: 11px;
@@ -82,19 +83,29 @@
   border: 1px solid;
 }
 
-.progress .level-easy {
+.level.level-large {
+  padding: 3px 14px;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.level-word {
+  font-weight: 400;
+}
+
+.level-easy {
   color: var(--level-easy);
   background: var(--level-easy-bg);
   border-color: var(--level-easy-line);
 }
 
-.progress .level-medium {
+.level-medium {
   color: var(--level-medium);
   background: var(--level-medium-bg);
   border-color: var(--level-medium-line);
 }
 
-.progress .level-hard {
+.level-hard {
   color: var(--level-hard);
   background: var(--level-hard-bg);
   border-color: var(--level-hard-line);

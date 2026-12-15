@@ -8,6 +8,7 @@ export const taskTexts = {
   levelEasy: { sk: "ľahká", en: "easy" },
   levelMedium: { sk: "stredná", en: "medium" },
   levelHard: { sk: "ťažká", en: "hard" },
+  difficulty: { sk: "Obtiažnosť:", en: "Difficulty:" },
   paneGuide: { sk: "Zadanie", en: "Instructions" },
   paneCode: { sk: "Zdrojový kód", en: "Source code" },
   paneApp: { sk: "Aplikácia", en: "App" },

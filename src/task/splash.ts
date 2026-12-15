@@ -1,5 +1,5 @@
 /**
- * Before each phase (demo, task 1, task 2), its name and tool fill the
+ * Before each phase (demo, task 1, task 2), its difficulty, name and tool fill the
  * screen for a moment. A thin bar at the top shows how long it stays;
  * a click hides it sooner.
  */
@@ -8,6 +8,7 @@ import { h, rich } from "../core/dom";
 import { tr } from "../core/i18n";
 import { icon } from "../core/icons";
 import type { Labels } from "../core/labels";
+import { levelBadge } from "../tasks/level-badge";
 import { T } from "../texts";
 import type { TaskOptions } from "./types";
 
@@ -24,9 +25,11 @@ export interface Splash {
 /** Shows the title; calls onEnd when it has gone. */
 export function showSplash(options: TaskOptions, labels: Labels, onEnd: () => void): Splash {
   const heading = h("h1");
+  const level = h("p", { class: "phase-splash-level" });
   const toolLine = h("p", { class: "phase-splash-tool" });
   labels.add(() => {
     heading.textContent = options.label();
+    level.replaceChildren(levelBadge(options.task.level, true));
     toolLine.replaceChildren(...toolDescription(options));
   });
 
@@ -36,7 +39,7 @@ export function showSplash(options: TaskOptions, labels: Labels, onEnd: () => vo
     on: { click: () => end() },
   },
     h("div", { class: "phase-splash-bar", attrs: { style: `animation-duration: ${SPLASH_MS}ms` } }),
-    h("div", { class: "phase-splash-inner" }, heading, toolLine),
+    h("div", { class: "phase-splash-inner" }, level, heading, toolLine),
   );
   document.body.append(element);
 

@@ -8,10 +8,9 @@ import { fill, getLang, tr, type Lang } from "../core/i18n";
 import { icon } from "../core/icons";
 import { applyTheme, savedTheme, saveTheme, type Theme } from "../core/theme";
 import { DEMO_TASK, MEASURED_TASKS } from "../survey/design";
-import { TASKS, type Level } from "../tasks/tasks";
+import { levelBadge } from "../tasks/level-badge";
+import { TASKS } from "../tasks/tasks";
 import { T } from "../texts";
-
-const LEVEL_TEXT = { easy: T.levelEasy, medium: T.levelMedium, hard: T.levelHard };
 
 export type StepStatus = "done" | "current" | "todo";
 
@@ -102,8 +101,4 @@ function renderProgress(statuses: StepStatus[]): HTMLElement {
       );
     }),
   );
-}
-
-function levelBadge(level: Level): HTMLElement {
-  return h("span", { class: `level level-${level}`, text: tr(LEVEL_TEXT[level]) });
 }
